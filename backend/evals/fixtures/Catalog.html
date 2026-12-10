@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Eval Catalog</title>
+  </head>
+  <body>
+    <h1>Eval Catalog</h1>
+    <form>
+      <label>Search catalog <input type="search" name="query" required></label>
+      <button>Search</button>
+    </form>
+    <p id="results" role="status"></p>
+    <script>
+      document.querySelector('form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const query = new FormData(event.currentTarget).get('query');
+        document.querySelector('#results').textContent = query === 'plum notebook'
+          ? 'Plum notebook in stock'
+          : 'No products found';
+      });
+    </script>
+  </body>
+</html>

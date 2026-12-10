@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Amazon search",
+    "planner": "rules",
+    "prompt": "Go to Amazon and search iPhone 16",
+    "expected_plan_shape": [
+      {"action": "open_url", "value": "https://www.amazon.in"},
+      {"action": "search", "target": "searchbox", "value": "iPhone 16"}
+    ]
+  },
+  {
+    "name": "Amazon search for flight simulator",
+    "planner": "rules",
+    "prompt": "Search Amazon for flight simulator",
+    "expected_plan_shape": [
+      {"action": "open_url", "value": "https://www.amazon.in"},
+      {"action": "search", "target": "searchbox", "value": "flight simulator"}
+    ]
+  },
+  {
+    "name": "Amazon sign-in assertion",
+    "planner": "cloud",
+    "prompt": "Open https://www.amazon.in/ap/signin, login with email demo@example.com and password wrong-pass, then verify invalid password message",
+    "expected_plan_shape": [
+      {"action": "open_url", "value": "https://www.amazon.in/ap/signin"},
+      {"action": "login", "value": {"username": "demo@example.com", "password": "wrong-pass"}},
+      {"action": "verify_text", "value": "invalid password"}
+    ]
+  },
+  {
+    "name": "Amazon cart plan",
+    "planner": "rules",
+    "prompt": "Go to Amazon, search running shoes, open the first product, add it to cart, and verify checkout button exists",
+    "expected_plan_shape": [
+      {"action": "open_url", "value": "https://www.amazon.in"},
+      {"action": "search", "target": "searchbox", "value": "running shoes"},
+      {"action": "open_product", "target": "product_result", "value": {"index": 1}},
+      {"action": "add_to_cart", "target": "add_to_cart_button"},
+      {"action": "verify_element", "target": "checkout_button"},
+      {"action": "screenshot", "target": "cart_confirmation", "value": "Cart confirmation evidence"}
+    ]
+  }
+]
+

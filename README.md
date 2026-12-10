@@ -1,0 +1,221 @@
+###DEMO Video###
+
+
+
+https://github.com/user-attachments/assets/e684e328-f72d-4571-8b57-f2a9e1c0130f
+
+
+
+https://github.com/user-attachments/assets/8f1c02d3-8d4a-46e0-ba46-66c49f8437b8
+
+
+
+
+
+
+
+# websa
+
+A browser testing dashboard for Amazon. It turns plain-English instructions into Playwright steps and records live logs, screenshots, and HTML evidence reports.
+
+The LLM never generates raw Playwright code.
+
+## Stack
+
+- Frontend: React, Vite, Tailwind CSS, Zustand, Axios
+- Backend: FastAPI, async SQLAlchemy, SQLite
+- Automation: Playwright Python async API
+- AI: Gemini 1.5 Flash first, OpenAI GPT-4o-mini fallback
+- Reporting: HTML reports, screenshots, execution timeline
+- Realtime: WebSockets
+
+## Folder Structure
+
+```text
+backend/
+  app/
+    api/
+    core/
+    services/
+    automation/
+    ai/
+    reports/
+    database/
+    models/
+    schemas/
+    utils/
+  requirements.txt
+frontend/
+  src/
+    pages/
+    components/
+    services/
+    hooks/
+    utils/
+    store/
+samples/
+docs/
+```
+
+## 1. API Key Setup
+
+Copy the environment file:
+
+```bash
+cp .env.example .env
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+```
+
+To enable cloud planning for more detailed Amazon prompts, set at least one key. The built-in planner handles Amazon search without a key.
+
+```env
+GEMINI_API_KEY=your_gemini_key
+OPENAI_API_KEY=your_openai_key
+```
+
+Gemini is tried first by default:
+
+```env
+AI_PROVIDER_PRIORITY=gemini,openai
+GEMINI_MODEL=gemini-2.5-flash
+GEMINI_FALLBACK_MODELS=gemini-2.5-flash,gemini-2.0-flash
+OPENAI_MODEL=gpt-4o-mini
+```
+
+## 2. Backend Setup
+
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+playwright install chromium
+python run.py
+```
+
+Backend runs at `http://localhost:8000`.
+
+API docs are available at `http://localhost:8000/docs`.
+
+On Windows, prefer `python run.py` because it forces the Proactor event loop required by Playwright. If you use raw uvicorn, run without reload:
+
+```bash
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+For multi-browser support:
+
+```bash
+playwright install chromium firefox webkit
+```
+
+## 3. Frontend Setup
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+If your global `npm` launcher is broken, Vite can be started directly:
+
+```bash
+node .\node_modules\vite\bin\vite.js --host 127.0.0.1 --port 5173
+```
+
+Frontend runs at `http://localhost:5173`.
+
+## 4. Docker Setup
+
+```bash
+docker compose up -d --build --wait
+```
+
+Open:
+
+- Frontend: `http://localhost:5173`
+- Backend: `http://localhost:8000`
+
+Compose serves the production frontend and runs Chromium, Firefox, and WebKit headlessly. Create a root `.env` from `.env.example` to configure a cloud planner. The built-in rules cover supported prompts without an API key.
+
+## Workflow Evals
+
+From `backend` with its virtual environment active:
+
+```bash
+python -m playwright install chromium
+python -m evals
+```
+
+The suite compares sample plans and runs search, assertion, and evidence checks against a local browser fixture. It uses a temporary database and stub provider responses. Pass `--browser firefox` or `--browser webkit` after installing the selected Playwright browser.
+
+## Sample Prompts
+
+- Go to Amazon and search iPhone 16
+- Go to Amazon and search running shoes
+- Go to Amazon and search phone cases
+
+Chromium is visible when running the frontend and backend in development mode. Production uses the backend's headless setting.
+
+Amazon prompts default to `https://www.amazon.in`. The API also accepts URLs on `amazon.com`.
+
+## Supported Actions
+
+- `open_url`
+- `click`
+- `type`
+- `search`
+- `wait`
+- `scroll`
+- `screenshot`
+- `verify_text`
+- `verify_element`
+- `add_to_cart`
+- `login`
+- `hover`
+- `select_dropdown`
+- `press_key`
+- `sort_results`
+- `filter_results`
+- `verify_url`
+- `open_product`
+- `set_quantity`
+- `buy_now`
+- `click_button`
+- `signup`
+
+## How Execution Works
+
+1. Frontend posts the prompt to `POST /api/tests/run`.
+2. Backend creates a queued run and returns a WebSocket URL.
+3. The planner builds an Amazon workflow using built-in rules or a configured cloud provider.
+4. Prompt cache stores repeated plans to avoid repeated LLM calls.
+5. Playwright executes each allowed action with retries and dynamic locators.
+6. Live logs stream through WebSockets.
+7. Successful and failed step evidence screenshots are saved under `backend/storage/screenshots`.
+8. HTML evidence reports with charts and proof cards are saved under `backend/storage/reports`.
+
+## Reports
+
+After a run finishes, open the report in the dashboard or visit:
+
+```text
+http://localhost:8000/api/reports/{run_id}
+```
+
+An example report is included at `samples/example-report.html`.
+
+## API Documentation
+
+See `docs/API.md`.
+
+## Notes For Production
+
+- Put FastAPI behind a reverse proxy with TLS.
+- Replace the in-memory rate limiter with Redis for multi-instance deployments.
+- Use a managed database if multiple workers need shared state.
+- Rotate API keys regularly.
+- Treat saved browser sessions like secrets.
+
+More Update is Coming..

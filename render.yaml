@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: websa
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENV
+        value: production
+      - key: DATABASE_URL
+        value: sqlite+aiosqlite:///./data/agent.db
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: BROWSER_HEADLESS
+        value: true
+      - key: DEFAULT_BROWSER
+        value: chromium
+      - key: PRODUCTION_TIMEOUT_MS
+        value: 30000
+      - key: ACTION_RETRIES
+        value: 2
+      - key: RATE_LIMIT_PER_MINUTE
+        value: 60
+      - key: SECRET_KEY
+        generateValue: true
+      - key: AI_PROVIDER_PRIORITY
+        value: gemini,openai
