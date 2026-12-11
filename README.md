@@ -16,7 +16,7 @@ https://github.com/user-attachments/assets/8f1c02d3-8d4a-46e0-ba46-66c49f8437b8
 
 # websa
 
-A browser testing dashboard for Amazon. It turns plain-English instructions into Playwright steps and records live logs, screenshots, and HTML evidence reports.
+A browser testing dashboard . It turns plain-English instructions into Playwright steps and records live logs, screenshots, and HTML evidence reports.
 
 The LLM never generates raw Playwright code.
 
